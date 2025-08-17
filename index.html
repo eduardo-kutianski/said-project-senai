@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login - Integração Digital</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* 👩‍💻 Seu CSS original mantido aqui */
+    body {
+      background-image: url("ternium.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-box {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    .logo {
+      width: 150px;
+      margin-bottom: 20px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      font-size: 15px;
+    }
+
+    input {
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #0066cc;
+      color: white;
+      border: none;
+    }
+
+    button:hover {
+      background-color: #004999;
+    }
+
+    a {
+      text-decoration: none;
+      color: #0066cc;
+      font-size: 14px;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-box">
+    <img src="logo-techint-ec-pt.jpeg" alt="Logo" class="logo">
+    <h2>Integração Digital</h2>
+    <form onsubmit="return fazerLogin()">
+      <input type="email" id="email" placeholder="E-mail" required>
+      <input type="password" id="senha" placeholder="Senha" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <p style="margin-top: 10px;">
+      <a href="cadastro.html">Ainda não tem conta? Cadastre-se</a>
+    </p>
+  </div>
+
+  <script>
+    function fazerLogin() {
+      const email = document.getElementById('email').value.trim();
+      const senha = document.getElementById('senha').value;
+      
+      // Recupera os usuários cadastrados
+      const usuarios = JSON.parse(localStorage.getItem("usuarios") || "[]");
+
+      // Procura um usuário com email e senha correspondentes
+      const usuario = usuarios.find(u => u.email === email && u.senha === senha);
+
+      if (!usuario) {
+        alert("❌ Credenciais inválidas. Tente novamente.");
+        return false;
+      }
+
+      // Salva o usuário logado (sem senha)
+      localStorage.setItem("usuarioLogado", JSON.stringify({
+        nome: usuario.nome,
+        email: usuario.email,
+        cargo: usuario.cargo
+      }));
+
+      // Redireciona para o dashboard
+      window.location.href = "dashboard.html";
+      return false;
+    }
+
+    // Pré-preencher o campo de e-mail após cadastro
+    window.onload = function() {
+      const emailSalvo = localStorage.getItem("emailCadastro");
+      if (emailSalvo) {
+        document.getElementById("email").value = emailSalvo;
+        localStorage.removeItem("emailCadastro");
+      }
+    }
+  </script>
+
+</body>
+</html>

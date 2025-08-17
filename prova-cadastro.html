@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Prova + Ficha Cadastral</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f8f9fa; }
+    .container { background: #fff; padding: 20px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    h2 { color: #28a745; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; }
+    button { margin-top: 20px; padding: 10px 20px; border: none; border-radius: 4px; color: #fff; cursor: pointer; }
+    #btnFinalizar { background: #28a745; }
+    #btnGerarPDF { background: #007bff; }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="prova-html">
+    <h2>📝 Prova</h2>
+    <label for="nome">Nome:</label>
+    <input type="text" id="nome">
+
+    <label for="data">Data:</label>
+    <input type="date" id="data">
+
+    <label for="funcao">Função:</label>
+    <input type="text" id="funcao">
+
+    <!-- Exemplos de perguntas: adapte conforme seu HTML atual -->
+    <fieldset>
+      <legend>Cabeca:</legend>
+      <label><input type="radio" name="cabeca" value="Opção 1"> Opção 1</label>
+      <label><input type="radio" name="cabeca" value="Opção 2"> Opção 2</label>
+    </fieldset>
+
+    <label for="q1">Questão Aberta 1:</label>
+    <textarea id="q1" rows="3"></textarea>
+
+    <!-- …demais campos da prova… -->
+
+    <button id="btnFinalizar" onclick="mostrarFicha()">✅ Finalizar Prova</button>
+  </div>
+
+
+  <div class="container" id="ficha-html" style="display:none; margin-top:30px;">
+    <h2>📋 Ficha Cadastral</h2>
+
+    <label for="fc_funcao">Função :</label>
+    <input type="text" id="fc_funcao">
+
+    <label for="fc_nome">Nome completo:</label>
+    <input type="text" id="fc_nome">
+
+    <label for="fc_dataNasc">Data nascimento:</label>
+    <input type="date" id="fc_dataNasc">
+
+    <label for="fc_cidadeNasc">Cidade de Nascimento:</label>
+    <input type="text" id="fc_cidadeNasc">
+
+    <label for="fc_estadoNasc">Estado de Nascimento:</label>
+    <input type="text" id="fc_estadoNasc">
+
+    <label for="fc_paisNasc">País de Nascimento:</label>
+    <select id="fc_paisNasc">
+      <option>Brasil</option>
+      <option>Outro</option>
+    </select>
+
+    <label for="fc_pis">PIS:</label>
+    <input type="text" id="fc_pis">
+
+    <label for="fc_rg">RG:</label>
+    <input type="text" id="fc_rg">
+
+    <label for="fc_orgaoUf">Órgão/UF:</label>
+    <input type="text" id="fc_orgaoUf">
+
+    <label for="fc_dataExp">Data expedição:</label>
+    <input type="date" id="fc_dataExp">
+
+    <label for="fc_cpf">CPF:</label>
+    <input type="text" id="fc_cpf">
+
+    <label for="fc_celular">Celular:</label>
+    <input type="text" id="fc_celular">
+
+    <label for="fc_email">E-mail:</label>
+    <input type="email" id="fc_email">
+
+    <label>Auto declaração de cor de pele:</label>
+    <label><input type="radio" name="fc_cor" value="Branco"> Branco</label>
+    <label><input type="radio" name="fc_cor" value="Preto"> Preto</label>
+    <label><input type="radio" name="fc_cor" value="Pardo"> Pardo</label>
+    <label><input type="radio" name="fc_cor" value="Amarelo"> Amarelo</label>
+
+    <label for="fc_pai">Nome do Pai:</label>
+    <input type="text" id="fc_pai">
+
+    <label for="fc_mae">Nome da Mãe:</label>
+    <input type="text" id="fc_mae">
+
+    <label for="fc_endereco">Endereço:</label>
+    <textarea id="fc_endereco" rows="2"></textarea>
+
+    <label for="fc_formacao">Formação Acadêmica:</label>
+    <textarea id="fc_formacao" rows="2"></textarea>
+
+    <label>Já trabalhou em alguma empresa do grupo Techint?</label>
+    <label><input type="radio" name="fc_trabGrupo" value="Sim"> Sim</label>
+    <label><input type="radio" name="fc_trabGrupo" value="Não"> Não</label>
+    <label for="fc_quaisGrupo">Qual(is):</label>
+    <input type="text" id="fc_quaisGrupo">
+
+    <label>Possui vínculo com empresas parceiras/fornecedores?</label>
+    <label><input type="radio" name="fc_vincParc" value="Sim"> Sim</label>
+    <label><input type="radio" name="fc_vincParc" value="Não"> Não</label>
+    <label for="fc_quaisVinc">Qual(is):</label>
+    <input type="text" id="fc_quaisVinc">
+
+    <label>Tem algum parente na empresa?</label>
+    <label><input type="radio" name="fc_parente" value="Sim"> Sim</label>
+    <label><input type="radio" name="fc_parente" value="Não"> Não</label>
+    <label for="fc_nomParentes">Nome(s):</label>
+    <input type="text" id="fc_nomParentes">
+    <label for="fc_grauParentesco">Grau de Parentesco:</label>
+    <input type="text" id="fc_grauParentesco">
+
+    <label>Declara deficiência?</label>
+    <label><input type="radio" name="fc_def" value="Sim"> Sim</label>
+    <label><input type="radio" name="fc_def" value="Não"> Não</label>
+    <label for="fc_quaisDef">Qual(is):</label>
+    <input type="text" id="fc_quaisDef">
+
+    <label>Confirma vacinação contra a COVID19?</label>
+    <label for="fc_dt1">1ª dose – data:</label>
+    <input type="date" id="fc_dt1">
+    <label for="fc_dt2">Completa – data:</label>
+    <input type="date" id="fc_dt2">
+    <label for="fc_dt3">Reforço – data:</label>
+    <input type="date" id="fc_dt3">
+
+    <label for="fc_assinatura">Assinatura:</label>
+    <input type="text" id="fc_assinatura" placeholder="Digite seu nome como assinatura">
+
+    <button id="btnGerarPDF" onclick="salvarFichaEGerarPDF()">📄 Gerar PDF</button>
+  </div>
+
+
+  <script>
+    function salvarRespostasDaProva() {
+      const provas = {
+        nome: document.getElementById("nome").value,
+        data: document.getElementById("data").value,
+        funcao: document.getElementById("funcao").value,
+        cabeca: document.querySelector('input[name="cabeca"]:checked')?.value || "",
+        q1: document.getElementById("q1").value,
+        // …adicione aqui todos os campos da prova…
+      };
+      localStorage.setItem("respostasProva", JSON.stringify(provas));
+    }
+
+    function mostrarFicha() {
+      salvarRespostasDaProva();
+      document.getElementById("prova-html").style.display = "none";
+      document.getElementById("ficha-html").style.display = "block";
+    }
+
+    function salvarFichaEGerarPDF() {
+      // captura ficha
+      const ficha = {
+        funcao: document.getElementById("fc_funcao").value,
+        nome: document.getElementById("fc_nome").value,
+        dataNasc: document.getElementById("fc_dataNasc").value,
+        cidadeNasc: document.getElementById("fc_cidadeNasc").value,
+        estadoNasc: document.getElementById("fc_estadoNasc").value,
+        paisNasc: document.getElementById("fc_paisNasc").value,
+        pis: document.getElementById("fc_pis").value,
+        rg: document.getElementById("fc_rg").value,
+        orgaoUf: document.getElementById("fc_orgaoUf").value,
+        dataExp: document.getElementById("fc_dataExp").value,
+        cpf: document.getElementById("fc_cpf").value,
+        celular: document.getElementById("fc_celular").value,
+        email: document.getElementById("fc_email").value,
+        cor: document.querySelector('input[name="fc_cor"]:checked')?.value || "",
+        pai: document.getElementById("fc_pai").value,
+        mae: document.getElementById("fc_mae").value,
+        endereco: document.getElementById("fc_endereco").value,
+        formacao: document.getElementById("fc_formacao").value,
+        trabGrupo: document.querySelector('input[name="fc_trabGrupo"]:checked')?.value || "",
+        quaisGrupo: document.getElementById("fc_quaisGrupo").value,
+        vincParc: document.querySelector('input[name="fc_vincParc"]:checked')?.value || "",
+        quaisVinc: document.getElementById("fc_quaisVinc").value,
+        parente: document.querySelector('input[name="fc_parente"]:checked')?.value || "",
+        nomParentes: document.getElementById("fc_nomParentes").value,
+        grauParentesco: document.getElementById("fc_grauParentesco").value,
+        def: document.querySelector('input[name="fc_def"]:checked')?.value || "",
+        quaisDef: document.getElementById("fc_quaisDef").value,
+        dt1: document.getElementById("fc_dt1").value,
+        dt2: document.getElementById("fc_dt2").value,
+        dt3: document.getElementById("fc_dt3").value,
+        assinatura: document.getElementById("fc_assinatura").value
+      };
+      localStorage.setItem("fichaDados", JSON.stringify(ficha));
+
+      // recupera prova e ficha
+      const provas = JSON.parse(localStorage.getItem("respostasProva"));
+      const fc = ficha;
+
+      // monta conteúdo do PDF
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "20px";
+      wrapper.innerHTML = `
+        <h1>Comprovante de Prova – ${fc.nome}</h1>
+        <h2>Dados Pessoais</h2>
+        <p><strong>Função:</strong> ${fc.funcao}</p>
+        <p><strong>Nome completo:</strong> ${fc.nome}</p>
+        <p><strong>Data nascimento:</strong> ${fc.dataNasc}</p>
+        <p><strong>CPF:</strong> ${fc.cpf}</p>
+        <p><strong>Endereço:</strong> ${fc.endereco}</p>
+        <!-- …inclua os outros campos de ficha… -->
+        <h2>Respostas da Prova</h2>
+        <p><strong>Nome:</strong> ${provas.nome}</p>
+        <p><strong>Data:</strong> ${provas.data}</p>
+        <p><strong>Função:</strong> ${provas.funcao}</p>
+        <ul>
+          <li><strong>Cabeça:</strong> ${provas.cabeca}</li>
+          <li><strong>Questão 1:</strong> ${provas.q1}</li>
+          <!-- …demais itens… -->
+        </ul>
+        <p style="margin-top:40px;"><strong>Assinatura:</strong> ${fc.assinatura}</p>
+      `;
+      document.body.appendChild(wrapper);
+
+      // gera PDF
+      const opt = {
+        margin: 0.5,
+        filename: `Comprovante-${fc.nome}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(wrapper).save()
+        .then(() => document.body.removeChild(wrapper));
+    }
+  </script>
+</body>
+</html>

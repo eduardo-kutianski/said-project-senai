@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prova Finalizada</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('8ee2617a-ec75-41e2-a8ab-c628522fc310.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .sucesso-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 10px;
+            max-width: 600px;
+            margin: auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        button, a button {
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        button:hover {
+            background-color: #004999;
+        }
+
+        #voltar {
+            background-color: #dc3545;
+        }
+
+        .dica {
+            font-size: 15px;
+            color: #555;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sucesso-box">
+        <h1>🎉 Prova Finalizada com Sucesso!</h1>
+        <p>Parabéns! Sua prova foi entregue. Você pode baixar o arquivo original ou salvar o PDF com suas respostas preenchidas.</p>
+
+        <a href="Sugestão - Hoje é dia de chuva 1.pdf" download="Comprovante-Prova-Vanessa.pdf">
+            <button>📄 Baixar Prova Original</button>
+        </a>
+
+        <a href="Sugestão - Hoje é dia de chuva 1.pdf" target="_blank">
+            <button>🖨️ Salvar Prova Preenchida (Imprimir PDF)</button>
+        </a>
+
+        <p class="dica">👉 Ao abrir o PDF, use o botão de <strong>impressora</strong> ou "Ctrl + P" para salvar como PDF com as respostas preenchidas.</p>
+
+        <button id="voltar" onclick="voltarInicio()">🔁 Voltar ao Início</button>
+    </div>
+
+    <script>
+        function voltarInicio() {
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+</html>

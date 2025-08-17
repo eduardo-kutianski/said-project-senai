@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>Painel do Colaborador</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('ternium.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 30px;
+            text-align: center;
+        }
+
+        #inicio-box, #prova-html, #declaracao-tebra, #form-colaborador {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 10px;
+            max-width: 800px;
+            margin: auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            text-align: left;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Estilo para quebra de página para o PDF */
+        .page-break {
+            page-break-after: always;
+        }
+        
+        /* Oculta elementos que não devem aparecer no PDF */
+        @media print {
+            button, #status {
+                display: none !important;
+            }
+        }
+
+        h1, h2, h3 { color: #0066cc; }
+
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        textarea { resize: vertical; }
+
+        button {
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-right: 10px;
+            pointer-events: auto;
+        }
+
+        button:hover { background-color: #004999; }
+        #sair { background-color: #dc3545; }
+        #status { font-size: 16px; color: green; margin-top: 15px; }
+
+        .opcao { display: flex; align-items: center; margin-bottom: 14px; }
+        .opcao img {
+            height: 70px; width: 70px; object-fit: cover; margin-right: 15px;
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            width: 20px; height: 20px; appearance: none;
+            background-color: #fff; border: 2px solid #0066cc;
+            border-radius: 4px; cursor: pointer; position: relative;
+        }
+
+        input[type="radio"]:checked::after, input[type="checkbox"]:checked::after {
+            content: ""; position: absolute; top: 4px; left: 4px;
+            width: 8px; height: 8px; background-color: #0066cc; border-radius: 2px;
+        }
+
+        p { margin: 10px 0 5px; }
+        
+        /* Estilos específicos para a ficha cadastral */
+        .ficha-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        .ficha-title {
+            color: #00539B;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .ficha-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .ficha-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            vertical-align: top;
+        }
+
+        .ficha-table .label-cell {
+            background-color: #f5f5f5;
+            font-weight: bold;
+            width: 30%;
+        }
+
+        .lgpd-text {
+            font-size: 12px;
+            margin-top: 30px;
+            line-height: 1.5;
+        }
+
+        .signature-line {
+            border-top: 1px solid #000;
+            margin-top: 80px;
+            padding-top: 5px;
+            text-align: center;
+        }
+
+        .input-line {
+            border: none;
+            border-bottom: 1px solid #000;
+            width: 100%;
+            background: transparent;
+        }
+    </style>
+
+    <script>
+        // *** NOVO: Função centralizada para salvar todos os dados ***
+        function salvarTodasAsInformacoes() {
+            const dadosCompletos = {
+                // Seção Declaração
+                decl_nome: document.getElementById("decl_nome")?.value,
+                decl_assinatura: document.getElementById("decl_assinatura")?.value,
+                decl_data: document.getElementById("decl_data")?.value,
+                decl_local: document.getElementById("decl_local")?.value,
+
+                // Seção Prova
+                prova_nome: document.getElementById("nome")?.value,
+                prova_data: document.getElementById("data")?.value,
+                prova_funcao: document.getElementById("funcao")?.value,
+                prova_cabeca: document.querySelector('input[name="cabeca"]:checked')?.value || "",
+                prova_olhos: document.querySelector('input[name="olhos"]:checked')?.value || "",
+                prova_ouvidos: Array.from(document.querySelectorAll('input[name="ouvidos"]:checked')).map(el => el.value),
+                prova_nariz: Array.from(document.querySelectorAll('input[name="nariz"]:checked')).map(el => el.value),
+                prova_maos: document.querySelector('input[name="maos"]:checked')?.value || "",
+                prova_q1: document.getElementById("q1")?.value,
+                prova_q2: document.getElementById("q2")?.value,
+                prova_q3: document.getElementById("q3")?.value,
+                prova_q4: document.getElementById("q4")?.value,
+                prova_redacao: document.getElementById("redacao")?.value,
+
+                // Seção Ficha Cadastral
+                col_funcao: document.getElementById("col_funcao")?.value,
+                col_nomeCompleto: document.getElementById("col_nomeCompleto")?.value,
+                col_dataNasc: document.getElementById("col_dataNasc")?.value,
+                col_cidadeNasc: document.getElementById("col_cidadeNasc")?.value,
+                col_estadoNasc: document.getElementById("col_estadoNasc")?.value,
+                col_paisNasc: document.querySelector('input[name="col_paisNasc"]:checked')?.value,
+                col_paisOutro: document.getElementById("col_paisOutro")?.value,
+                col_pis: document.getElementById("col_pis")?.value,
+                col_rg: document.getElementById("col_rg")?.value,
+                col_orgaoUf: document.getElementById("col_orgaoUf")?.value,
+                col_dataExp: document.getElementById("col_dataExp")?.value,
+                col_cpf: document.getElementById("col_cpf")?.value,
+                col_celular: document.getElementById("col_celular")?.value,
+                col_email: document.getElementById("col_email")?.value,
+                col_cor: document.querySelector('input[name="col_cor"]:checked')?.value,
+                col_pai: document.getElementById("col_pai")?.value,
+                col_mae: document.getElementById("col_mae")?.value,
+                col_endereco: document.getElementById("col_endereco")?.value,
+                formacao_1: document.getElementById("formacao_1")?.value,
+                instituicao_1: document.getElementById("instituicao_1")?.value,
+                ano_1: document.getElementById("ano_1")?.value,
+                formacao_2: document.getElementById("formacao_2")?.value,
+                instituicao_2: document.getElementById("instituicao_2")?.value,
+                ano_2: document.getElementById("ano_2")?.value,
+                col_trabGrupo: document.querySelector('input[name="col_trabGrupo"]:checked')?.value,
+                col_quaisGrupo: document.getElementById("col_quaisGrupo")?.value,
+                col_vincParc: document.querySelector('input[name="col_vincParc"]:checked')?.value,
+                col_quaisVinc: document.getElementById("col_quaisVinc")?.value,
+                col_parente: document.querySelector('input[name="col_parente"]:checked')?.value,
+                col_nomParentes: document.getElementById("col_nomParentes")?.value,
+                col_grauParentesco: document.getElementById("col_grauParentesco")?.value,
+                col_def: document.querySelector('input[name="col_def"]:checked')?.value,
+                col_quaisDef: document.getElementById("col_quaisDef")?.value,
+                col_dt1: document.getElementById("col_dt1")?.value,
+                col_dt2: document.getElementById("col_dt2")?.value,
+                col_dt3: document.getElementById("col_dt3")?.value,
+                col_assinatura: document.getElementById("col_assinatura")?.value
+            };
+            localStorage.setItem("dadosFormularioCompleto", JSON.stringify(dadosCompletos));
+            console.log("Informações salvas com sucesso!");
+        }
+
+        // *** NOVO: Função para carregar os dados salvos ao iniciar a página ***
+        function carregarInformacoesSalvas() {
+            const dadosSalvos = JSON.parse(localStorage.getItem("dadosFormularioCompleto"));
+            if (!dadosSalvos) return;
+
+            console.log("Carregando informações salvas...");
+
+            // Função auxiliar para preencher campos
+            const preencherCampo = (id, valor) => {
+                const campo = document.getElementById(id);
+                if (campo) campo.value = valor || '';
+            };
+            
+            // Função auxiliar para marcar radios/checkboxes
+            const marcarOpcao = (nome, valor) => {
+                if (valor) {
+                    const opcoes = document.querySelectorAll(`input[name="${nome}"]`);
+                    opcoes.forEach(opcao => {
+                        if (Array.isArray(valor) ? valor.includes(opcao.value) : valor === opcao.value) {
+                            opcao.checked = true;
+                        }
+                    });
+                }
+            };
+
+            // Preenche Declaração
+            preencherCampo("decl_nome", dadosSalvos.decl_nome);
+            preencherCampo("decl_assinatura", dadosSalvos.decl_assinatura);
+            preencherCampo("decl_data", dadosSalvos.decl_data);
+            preencherCampo("decl_local", dadosSalvos.decl_local);
+            
+            // Preenche Prova
+            preencherCampo("nome", dadosSalvos.prova_nome);
+            preencherCampo("data", dadosSalvos.prova_data);
+            preencherCampo("funcao", dadosSalvos.prova_funcao);
+            marcarOpcao("cabeca", dadosSalvos.prova_cabeca);
+            marcarOpcao("olhos", dadosSalvos.prova_olhos);
+            marcarOpcao("ouvidos", dadosSalvos.prova_ouvidos);
+            marcarOpcao("nariz", dadosSalvos.prova_nariz);
+            marcarOpcao("maos", dadosSalvos.prova_maos);
+            preencherCampo("q1", dadosSalvos.prova_q1);
+            preencherCampo("q2", dadosSalvos.prova_q2);
+            preencherCampo("q3", dadosSalvos.prova_q3);
+            preencherCampo("q4", dadosSalvos.prova_q4);
+            preencherCampo("redacao", dadosSalvos.prova_redacao);
+            
+            // Preenche Ficha Cadastral
+            preencherCampo("col_funcao", dadosSalvos.col_funcao);
+            preencherCampo("col_nomeCompleto", dadosSalvos.col_nomeCompleto);
+            preencherCampo("col_dataNasc", dadosSalvos.col_dataNasc);
+            preencherCampo("col_cidadeNasc", dadosSalvos.col_cidadeNasc);
+            preencherCampo("col_estadoNasc", dadosSalvos.col_estadoNasc);
+            marcarOpcao("col_paisNasc", dadosSalvos.col_paisNasc);
+            preencherCampo("col_paisOutro", dadosSalvos.col_paisOutro);
+            preencherCampo("col_pis", dadosSalvos.col_pis);
+            preencherCampo("col_rg", dadosSalvos.col_rg);
+            preencherCampo("col_orgaoUf", dadosSalvos.col_orgaoUf);
+            preencherCampo("col_dataExp", dadosSalvos.col_dataExp);
+            preencherCampo("col_cpf", dadosSalvos.col_cpf);
+            preencherCampo("col_celular", dadosSalvos.col_celular);
+            preencherCampo("col_email", dadosSalvos.col_email);
+            marcarOpcao("col_cor", dadosSalvos.col_cor);
+            preencherCampo("col_pai", dadosSalvos.col_pai);
+            preencherCampo("col_mae", dadosSalvos.col_mae);
+            preencherCampo("col_endereco", dadosSalvos.col_endereco);
+            preencherCampo("formacao_1", dadosSalvos.formacao_1);
+            preencherCampo("instituicao_1", dadosSalvos.instituicao_1);
+            preencherCampo("ano_1", dadosSalvos.ano_1);
+            preencherCampo("formacao_2", dadosSalvos.formacao_2);
+            preencherCampo("instituicao_2", dadosSalvos.instituicao_2);
+            preencherCampo("ano_2", dadosSalvos.ano_2);
+            marcarOpcao("col_trabGrupo", dadosSalvos.col_trabGrupo);
+            preencherCampo("col_quaisGrupo", dadosSalvos.col_quaisGrupo);
+            marcarOpcao("col_vincParc", dadosSalvos.col_vincParc);
+            preencherCampo("col_quaisVinc", dadosSalvos.col_quaisVinc);
+            marcarOpcao("col_parente", dadosSalvos.col_parente);
+            preencherCampo("col_nomParentes", dadosSalvos.col_nomParentes);
+            preencherCampo("col_grauParentesco", dadosSalvos.col_grauParentesco);
+            marcarOpcao("col_def", dadosSalvos.col_def);
+            preencherCampo("col_quaisDef", dadosSalvos.col_quaisDef);
+            preencherCampo("col_dt1", dadosSalvos.col_dt1);
+            preencherCampo("col_dt2", dadosSalvos.col_dt2);
+            preencherCampo("col_dt3", dadosSalvos.col_dt3);
+            preencherCampo("col_assinatura", dadosSalvos.col_assinatura);
+        }
+
+        // *** MODIFICADO: Chamada para carregar os dados quando o DOM estiver pronto ***
+        document.addEventListener("DOMContentLoaded", carregarInformacoesSalvas);
+
+        function iniciarProva() {
+            var inicio = document.getElementById("inicio-box");
+            var declaracao = document.getElementById("declaracao-tebra");
+            if (inicio) inicio.style.display = "none";
+            if (declaracao) declaracao.style.display = "block";
+            var nomeInput = document.getElementById("decl_nome");
+            if (nomeInput && !nomeInput.value) { // Preenche apenas se estiver vazio
+                const usuario = JSON.parse(localStorage.getItem("usuarioLogado") || "null");
+                if (usuario && usuario.nome) {
+                    nomeInput.value = usuario.nome;
+                }
+            }
+        }
+
+        function prosseguirParaProva() {
+            salvarTodasAsInformacoes(); // *** MODIFICADO: Salva os dados antes de prosseguir
+            var declaracao = document.getElementById("declaracao-tebra");
+            var prova = document.getElementById("prova-html");
+            if (declaracao) declaracao.style.display = "none";
+            if (prova) prova.style.display = "block";
+            var nome = document.getElementById('nome');
+            if (nome) nome.focus();
+        }
+        
+        function mostrarFormularioColaborador() {
+            salvarTodasAsInformacoes(); // *** MODIFICADO: Salva os dados antes de prosseguir
+            document.getElementById("prova-html").style.display = "none";
+            document.getElementById("form-colaborador").style.display = "block";
+            
+            const nomeProva = document.getElementById("nome").value;
+            const nomeColaboradorInput = document.getElementById("col_nomeCompleto");
+            if (nomeProva && !nomeColaboradorInput.value) { // Preenche apenas se estiver vazio
+                nomeColaboradorInput.value = nomeProva;
+            }
+        }
+        
+        async function gerarDocumentoUnico() {
+            salvarTodasAsInformacoes(); // *** MODIFICADO: Garante que os últimos dados sejam salvos
+            
+            const statusDiv = document.getElementById("status");
+            statusDiv.innerText = "Gerando o documento combinado...";
+
+            const container = document.createElement("div");
+            container.style.width = "800px";
+            container.style.margin = "0 auto";
+            container.style.position = 'absolute';
+            container.style.left = '-9999px';
+            document.body.appendChild(container);
+            
+            const sections = ["declaracao-tebra", "prova-html", "form-colaborador"];
+            
+            for (const sectionId of sections) {
+                const originalElement = document.getElementById(sectionId);
+                
+                if (originalElement) {
+                    const clone = originalElement.cloneNode(true);
+                    
+                    clone.querySelectorAll('button, #status').forEach(el => el.remove());
+
+                    // O preenchimento dos clones agora é mais robusto pois os dados já estão no formulário original
+                    originalElement.querySelectorAll('input, textarea, select').forEach(input => {
+                        if (input.id) {
+                            const clonedInput = clone.querySelector(`#${input.id}`);
+                            if (clonedInput) {
+                                if (input.type === 'radio' || input.type === 'checkbox') {
+                                    clonedInput.checked = input.checked;
+                                } else {
+                                    clonedInput.value = input.value;
+                                }
+                            }
+                        }
+                    });
+
+                    if (sectionId !== sections[sections.length - 1]) {
+                        clone.classList.add('page-break');
+                    }
+                    clone.style.display = "block";
+                    
+                    container.appendChild(clone);
+                } else {
+                    console.error(`Elemento com ID ${sectionId} não encontrado.`);
+                }
+            }
+
+            const nomeColaborador = document.getElementById("col_nomeCompleto").value || 'Colaborador';
+            const filename = `${nomeColaborador}.pdf`;
+
+            const opt = {
+                margin: 10,
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { 
+                    scale: 2,
+                    useCORS: true,
+                    logging: true,
+                    allowTaint: true
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            try {
+                const pdf = await html2pdf().set(opt).from(container).toPdf().get('pdf');
+                pdf.save(opt.filename);
+                statusDiv.innerText = "O documento foi gerado com sucesso! Verifique a pasta de downloads.";
+            } catch (err) {
+                console.error("Erro ao gerar PDF:", err);
+                statusDiv.innerText = "Ocorreu um erro ao gerar o PDF. Verifique o console para detalhes ou tente desativar o bloqueador de pop-ups.";
+            } finally {
+                document.body.removeChild(container);
+            }
+        }
+        
+        function sair() {
+            try {
+                // *** MODIFICADO: Limpa o novo item junto com os antigos ***
+                localStorage.removeItem("dadosFormularioCompleto");
+                localStorage.removeItem("usuarioLogado");
+                sessionStorage.clear();
+            } finally {
+                window.location.href = "index.html";
+            }
+        }
+    </script>
+</head>
+<body>
+    <script>
+        const usuario = JSON.parse(localStorage.getItem("usuarioLogado") || "null");
+        if (!usuario) {
+            // Se quiser desabilitar o redirecionamento durante os testes, comente esta linha:
+            // window.location.href = "index.html";
+        } else {
+            document.addEventListener("DOMContentLoaded", () => {
+                const saudacao = document.querySelector("#inicio-box h1");
+                if (saudacao) {
+                    saudacao.innerText = `Olá, ${usuario.nome} (${usuario.cargo})! 👋`;
+                }
+                // Preenche os dados do usuário logado apenas se não houver dados salvos no formulário
+                const dadosSalvos = localStorage.getItem("dadosFormularioCompleto");
+                if (!dadosSalvos) {
+                    const n = document.getElementById("nome");
+                    const f = document.getElementById("funcao");
+                    if (n) n.value = usuario.nome || "";
+                    if (f) f.value = usuario.cargo || "";
+                }
+            });
+        }
+    </script>
+
+    <div id="inicio-box">
+        <h1 id="saudacao">Saudações 👋</h1>
+        <p>Pronto para iniciar sua prova de integração?</p>
+        <button id="btnIniciarProva" onclick="iniciarProva()">Iniciar Prova</button>
+    </div>
+    
+    <div id="declaracao-tebra" style="display: none;">
+        <div class="ficha-container">
+            <h2 class="ficha-title">PROCESSO DE RECRUTAMENTO E SELEÇÃO - TEBRA</h2>
+            <p>Eu <input type="text" id="decl_nome" class="input-line" style="width: 70%;" placeholder="Nome Completo"></p>
+            <p>declaro interesse em participar do Processo de Seleção, tendo ciência que devo efetuar o cadastro no sistema BIZUT (recrutamento), bem como do cumprimento das etapas abaixo:</p>
+            <ul>
+                <li>Apresentação de documentos exigidos para a vaga</li>
+                <li>Testes Práticos</li>
+                <li>Realização de Exame Médico</li>
+                <li>Teste de Integração/ ambientação</li>
+                <li>Entrevista Técnica</li>
+            </ul>
+            <p>Fui informado também, que a realização das etapas acima, fazem parte do processo seletivo, podendo ser eliminado em quaisquer das fases.</p>
+            <p>Por se tratar de um processo de Recrutamento e Seleção, tenho conhecimento que durante este processo, não é garantido a minha contratação. O vínculo empregatício com Tebra apenas se dará após o cumprimento das etapas acima relacionadas e desde que seja aprovado em todas as fases.</p>
+            <p>Ciente,</p>
+            <div class="signature-line">
+                <p>Assinatura: <input type="text" id="decl_assinatura" placeholder="Digite seu nome completo" class="input-line" style="width: 300px;" onblur="this.value=this.value.trim();" required></p>
+            </div>
+            <div style="margin-top: 20px;">
+                <label>Data: <input type="date" id="decl_data" class="input-line" required></label>
+                <label style="margin-left: 20px;">Local: <input type="text" id="decl_local" class="input-line" style="width: 200px;" required></label>
+            </div>
+            <button onclick="prosseguirParaProva()" style="background-color: #28a745; color: white; padding: 12px 30px; border: none; border-radius: 6px; font-size: 16px; margin-top: 30px;">
+                Prosseguir para a Prova
+            </button>
+        </div>
+    </div>
+
+    <div id="prova-html" style="display: none;">
+        <h2>TECHINT Engenharia e Construção</h2>
+        <label>Nome:<input id="nome" type="text"></label>
+        <label>Data da Avaliação:<input id="data" type="date"></label>
+        <label>Função:<input id="funcao" type="text"></label>
+    
+        <h3>ASSINALE A OPÇÃO CORRETA</h3>
+    
+        <p>1) Qual EPI é usado para proteção da cabeça?</p>
+        <label class="opcao">
+            <img src="bone.png" alt="Boné">
+            <input type="radio" name="cabeca" value="Boné" id="cabeca_bone">
+        </label>
+        <label class="opcao">
+            <img src="capacete.png" alt="Capacete">
+            <input type="radio" name="cabeca" value="Capacete" id="cabeca_capacete">
+        </label>
+        <label class="opcao">
+            <img src="capacetedeseguranca.png" alt="Capacete de Segurança">
+            <input type="radio" name="cabeca" value="Capacete de Segurança" id="cabeca_capacetedeseguranca">
+        </label>
+    
+        <p>2) Qual EPI é usado para proteção dos olhos?</p>
+        <label class="opcao">
+            <img src="oculosdeseguranca.png" alt="Óculos de Segurança">
+            <input type="radio" name="olhos" value="Óculos de Segurança" id="olhos_oculosdeseguranca">
+        </label>
+        <label class="opcao">
+            <img src="oculosdesol.png" alt="Óculos de Sol">
+            <input type="radio" name="olhos" value="Óculos de Sol" id="olhos_oculosdesol">
+        </label>
+        <label class="opcao">
+            <img src="mascarademergulho.png" alt="Máscara de Mergulho">
+            <input type="radio" name="olhos" value="Máscara de Mergulho" id="olhos_mascarademergulho">
+        </label>
+    
+        <p>3) Qual EPI é usado para proteção dos ouvidos? (marque até 2)</p>
+        <label class="opcao">
+            <img src="fonedeouvido.png" alt="Fone de Ouvido">
+            <input type="checkbox" name="ouvidos" value="Fone de Ouvido" id="ouvidos_fone">
+        </label>
+        <label class="opcao">
+            <img src="abafador.png" alt="Abafador">
+            <input type="checkbox" name="ouvidos" value="Abafador" id="ouvidos_abafador">
+        </label>
+        <label class="opcao">
+            <img src="protetorauricular.png" alt="Protetor Auricular">
+            <input type="checkbox" name="ouvidos" value="Protetor Auricular" id="ouvidos_protetor">
+        </label>
+    
+        <p>4) Qual EPI é usado para proteção do nariz? (marque até 2)</p>
+        <label class="opcao">
+            <img src="mascara.png" alt="Máscara">
+            <input type="checkbox" name="nariz" value="Máscara" id="nariz_mascara">
+        </label>
+        <label class="opcao">
+            <img src="mascara2filtro.png" alt="Máscara com 2 Filtros">
+            <input type="checkbox" name="nariz" value="Máscara com 2 Filtros" id="nariz_mascara2">
+        </label>
+        <label class="opcao">
+            <img src="remedio.png" alt="Remédio">
+            <input type="checkbox" name="nariz" value="Remédio" id="nariz_remedio">
+        </label>
+    
+        <p>5) Qual EPI é usado para proteção das mãos?</p>
+        <label class="opcao">
+            <img src="luvaveludo.png" alt="Luva de Veludo">
+            <input type="radio" name="maos" value="Luva de Veludo" id="maos_luvaveludo">
+        </label>
+        <label class="opcao">
+            <img src="luvagotica.png" alt="Luva Gótica">
+            <input type="radio" name="maos" value="Luva Gótica" id="maos_luvagotica">
+        </label>
+        <label class="opcao">
+            <img src="creme.png" alt="Creme para as Mãos">
+            <input type="radio" name="maos" value="Creme para as Mãos" id="maos_creme">
+        </label>
+    
+        <h3>HOJE É DIA DE CHUVA</h3>
+        <p>
+            HOJE O DIA AMANHECEU CHOVENDO, EU GOSTO TAMBÉM DE CHUVA, VER A CHUVA CAINDO NAS FOLHAS DAS ÁRVORES,
+            OUVIR CAINDO NO TELHADO, VER A ÁGUA CAINDO FAZENDO UMA ENXURRADA PELO MEIO FIO DA RUA, PENSANDO NA ÁGUA
+            PARA AS PLANTAS E O ABASTECIMENTO DE RIOS. QUE BOM!
+        </p>
+    
+        <label>1) COMO AMANHECEU O DIA?<br><textarea id="q1"></textarea></label>
+        <label>2) ELE GOSTA OU NÃO DA CHUVA? JUSTIFIQUE!<br><textarea id="q2"></textarea></label>
+        <label>3) ONDE ELE OUVE A CHUVA CAINDO?<br><textarea id="q3"></textarea></label>
+        <label>4) O QUE MAIS ELE VÊ?<br><textarea id="q4"></textarea></label>
+    
+        <h3>REDAÇÃO: "QUEM SOU EU?"</h3>
+        <textarea id="redacao" rows="6"></textarea>
+    
+        <button id="btnFinalizarProva" onclick="mostrarFormularioColaborador()" style="background-color: #28a745;">
+            ✅ Finalizar Prova
+        </button>
+        <button id="sair" onclick="sair()">Sair</button>
+        <div id="status"></div>
+    </div>
+    
+    <div id="form-colaborador" style="display: none;">
+        <div class="ficha-container">
+            <h2 class="ficha-title">Engenharia e Construção Ficha Cadastral</h2>
+            
+            <table class="ficha-table">
+                <tr>
+                    <td class="label-cell">Função:</td>
+                    <td colspan="2"><input type="text" id="col_funcao" class="input-line"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Nome completo:</td>
+                    <td colspan="2"><input type="text" id="col_nomeCompleto" class="input-line"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Data nascimento:</td>
+                    <td class="label-cell">Cidade de Nascimento:</td>
+                    <td class="label-cell">Estado de Nascimento:</td>
+                </tr>
+                <tr>
+                    <td><input type="date" id="col_dataNasc" class="input-line"></td>
+                    <td><input type="text" id="col_cidadeNasc" class="input-line"></td>
+                    <td><input type="text" id="col_estadoNasc" class="input-line"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">País de Nascimento:</td>
+                    <td><label><input type="radio" name="col_paisNasc" value="Brasil" checked id="col_paisNasc_brasil"> Brasil</label></td>
+                    <td>Outro: <input type="text" id="col_paisOutro" class="input-line" style="width: 60%;"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">PIS:</td>
+                    <td colspan="2"><input type="text" id="col_pis" class="input-line"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">RG:</td>
+                    <td class="label-cell">Órgão/UF:</td>
+                    <td class="label-cell">Data expedição:</td>
+                </tr>
+                <tr>
+                    <td><input type="text" id="col_rg" class="input-line"></td>
+                    <td><input type="text" id="col_orgaoUf" class="input-line"></td>
+                    <td><input type="date" id="col_dataExp" class="input-line"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">CPF:</td>
+                    <td class="label-cell">Celular:</td>
+                    <td class="label-cell">E-mail:</td>
+                </tr>
+                <tr>
+                    <td><input type="text" id="col_cpf" class="input-line"></td>
+                    <td><input type="text" id="col_celular" class="input-line"></td>
+                    <td><input type="email" id="col_email" class="input-line"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Auto declaração de cor de pele:</td>
+                    <td colspan="2">
+                        <label><input type="radio" name="col_cor" value="Branco" id="col_cor_branco"> Branco</label>
+                        <label><input type="radio" name="col_cor" value="Preto" id="col_cor_preto"> Preto</label>
+                        <label><input type="radio" name="col_cor" value="Pardo" id="col_cor_pardo"> Pardo</label>
+                        <label><input type="radio" name="col_cor" value="Amarelo" id="col_cor_amarelo"> Amarelo</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Nome do Pai:</td>
+                    <td colspan="2"><input type="text" id="col_pai" class="input-line"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Nome da Mãe:</td>
+                    <td colspan="2"><input type="text" id="col_mae" class="input-line"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Endereço:</td>
+                    <td colspan="2"><input type="text" id="col_endereco" class="input-line"></td>
+                </tr>
+            </table>
+    
+            <h3>Formação Acadêmica:</h3>
+            <table class="ficha-table">
+                <tr>
+                    <td class="label-cell">Formação</td>
+                    <td class="label-cell">Nome da Instituição</td>
+                    <td class="label-cell">Ano conclusão:</td>
+                </tr>
+                <tr>
+                    <td><input type="text" id="formacao_1" class="input-line"></td>
+                    <td><input type="text" id="instituicao_1" class="input-line"></td>
+                    <td><input type="text" id="ano_1" class="input-line"></td>
+                </tr>
+                <tr>
+                    <td><input type="text" id="formacao_2" class="input-line"></td>
+                    <td><input type="text" id="instituicao_2" class="input-line"></td>
+                    <td><input type="text" id="ano_2" class="input-line"></td>
+                </tr>
+            </table>
+    
+            <h3>Outras informações:</h3>
+            <table class="ficha-table">
+                <tr>
+                    <td class="label-cell">Já trabalhou em alguma empresa do grupo Techint?</td>
+                    <td>
+                        <label><input type="radio" name="col_trabGrupo" value="Sim" id="col_trabGrupo_sim"> Sim</label>
+                        <label><input type="radio" name="col_trabGrupo" value="Não" id="col_trabGrupo_nao"> Não</label>
+                    </td>
+                    <td>Qual(is): <input type="text" id="col_quaisGrupo" class="input-line" style="width: 70%;"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Possui algum vínculo com empresas parceiras / fornecedores / terceiros?</td>
+                    <td>
+                        <label><input type="radio" name="col_vincParc" value="Sim" id="col_vincParc_sim"> Sim</label>
+                        <label><input type="radio" name="col_vincParc" value="Não" id="col_vincParc_nao"> Não</label>
+                    </td>
+                    <td>Qual(is): <input type="text" id="col_quaisVinc" class="input-line" style="width: 70%;"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Tem algum parente que trabalha nesta empresa?</td>
+                    <td>
+                        <label><input type="radio" name="col_parente" value="Sim" id="col_parente_sim"> Sim</label>
+                        <label><input type="radio" name="col_parente" value="Não" id="col_parente_nao"> Não</label>
+                    </td>
+                    <td>Nome(s): <input type="text" id="col_nomParentes" class="input-line" style="width: 70%;"><br>
+                        Grau de Parentesco: <input type="text" id="col_grauParentesco" class="input-line" style="width: 70%;"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Declara algum tipo de deficiência?</td>
+                    <td>
+                        <label><input type="radio" name="col_def" value="Sim" id="col_def_sim"> Sim</label>
+                        <label><input type="radio" name="col_def" value="Não" id="col_def_nao"> Não</label>
+                    </td>
+                    <td>Qual(is): <input type="text" id="col_quaisDef" class="input-line" style="width: 70%;"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Confirma vacinação contra a COVID19?</td>
+                    <td colspan="2">
+                        Primeira dose – data: <input type="date" id="col_dt1" class="input-line"><br>
+                        Vacinação completa – data: <input type="date" id="col_dt2" class="input-line"><br>
+                        Terceira dose ou reforço – data: <input type="date" id="col_dt3" class="input-line">
+                    </td>
+                </tr>
+            </table>
+    
+            <div class="lgpd-text">
+                <p>A Techint Engenharia e Construção, suas Coligadas e Subsidiárias estão em conformidade com a Lei
+                    Geral de Proteção de Dados Pessoais (Lei nº 13.709/18), garantindo a proteção, o armazenamento e o
+                    tratamento individual dos dados pessoais coletados por meio desta Ficha Cadastral.</p>
+                
+                <p>Os dados pessoais coletados serão utilizados com a finalidade única e exclusiva de realizar as ações
+                    relacionadas ao cadastro do candidato em processos seletivos, sua avaliação e seleção.
+                    Ao preencher a presente Ficha Cadastral, o candidato concorda e aceita que seus dados pessoais sejam
+                    utilizados para esta finalidade.</p>
+            </div>
+    
+            <div class="signature-line">
+                <p>Assinatura: <input type="text" id="col_assinatura" placeholder="Digite seu nome completo" class="input-line" style="width: 300px;"></p>
+            </div>
+    
+            <button onclick="gerarDocumentoUnico()" style="background-color: #00539B; color: white; padding: 12px 30px; border: none; border-radius: 6px; font-size: 16px; margin-top: 30px;">
+                📄 Finalizar e Baixar Documentos
+            </button>
+            <button onclick="sair()" style="background-color: #dc3545; color: white; padding: 12px 30px; border: none; border-radius: 6px; font-size: 16px; margin-left: 10px; margin-top: 30px;">🚪 Sair</button>
+            <div id="status"></div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+</body>
+</html>
